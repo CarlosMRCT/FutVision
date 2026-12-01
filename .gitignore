@@ -1,0 +1,39 @@
+# Vídeos: direitos de transmissão, nunca versionar.
+clips/*
+!clips/.gitkeep
+weights/*
+!weights/.gitkeep
+*.mp4
+*.mkv
+*.avi
+*.mov
+*.webm
+*.ts
+
+# Saídas geradas
+saidas/
+output/
+runs/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+build/
+dist/
+.pytest_cache/
+
+# Pesos de modelos
+*.pt
+*.pth
+*.onnx
+*.engine
+
+# Editor / SO
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+.claude/settings.local.json
