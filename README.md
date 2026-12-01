@@ -2,7 +2,7 @@
 
 Ferramenta pessoal de visão computacional para rever lances de jogos transmitidos na TV, com jogadores, times e bola marcados automaticamente.
 
-> Estado: em construção (MVP, fatia 0). Ainda não analisa vídeos.
+> Estado: em construção (MVP, fatia 1). Já detecta objetos e gera vídeo anotado. Ainda sem tracking nem times.
 
 ## Escopo do MVP
 
@@ -10,7 +10,7 @@ Ferramenta pessoal de visão computacional para rever lances de jogos transmitid
 - Detecção de jogadores, goleiros, árbitros e bola com modelos pré-treinados (sem treino nem fine-tune).
 - Tracking com ID persistente e separação dos jogadores em dois times por cor.
 - Saída: vídeo anotado e dados estruturados (JSON Lines).
-- CLI: `futvision analisar clipe.mp4` (a chegar na fatia 1).
+- CLI: `futvision analisar clipe.mp4`.
 
 Fora do MVP: linhas do campo, traves, radar 2D, eventos, jogo inteiro (cortes e replays), fine-tune, interface web e CI.
 
@@ -23,7 +23,7 @@ python -m venv .venv
 .venv\Scripts\Activate.ps1
 ```
 
-O torch **não** é instalado automaticamente, porque a build certa depende da máquina. Escolha a sua em [pytorch.org/get-started/locally](https://pytorch.org/get-started/locally/):
+Instale o torch **antes** do pacote, porque a build certa depende da máquina (se o torch já estiver instalado, o `pip install` do pacote não o troca). Escolha a sua em [pytorch.org/get-started/locally](https://pytorch.org/get-started/locally/):
 
 - **PC com GPU NVIDIA** (ex.: GTX 1660 Super): build com CUDA.
 - **Notebook sem GPU dedicada / Colab sem GPU**: build só-CPU.
@@ -47,6 +47,28 @@ futvision doctor --gpu "1660 SUPER"
 ```
 
 O comando sai com código 1 se a GPU não for reconhecida ou o tensor de teste falhar.
+
+## Uso
+
+```powershell
+futvision modelos                        # lista os modelos conhecidos
+futvision baixar-pesos coco-yolo26n      # baixa os pesos para weights/
+futvision analisar clips\lance.mp4       # gera saidas\lance\
+futvision analisar clips\lance.mp4 --max-frames 100   # amostra rápida na CPU
+```
+
+Saída em `saidas/<nome do clipe>/` (ignorada pelo git):
+
+- `detections.jsonl`: primeira linha é o cabeçalho (versão do esquema, dispositivo, hash do vídeo, modelo, hash dos pesos e parâmetros), depois uma linha por frame com as detecções (`player`, `goalkeeper`, `referee`, `ball`, confiança e caixa em pixels).
+- `anotado.mp4`: o clipe com as caixas desenhadas.
+
+Opções úteis de `analisar`: `--modelo`, `--dispositivo auto|cpu|cuda`, `--conf`, `--imgsz`, `--saida`.
+
+Notas:
+
+- Os pesos são arquivos pickle do PyTorch, e carregá-los executa código. Por isso só são baixados pelo comando explícito `baixar-pesos`, e o hash fica registrado em cada análise.
+- A inferência roda sempre em FP32, para dar o mesmo resultado em CPU e CUDA.
+- O envio de estatísticas de uso do Ultralytics (`sync`) é desligado ao carregar o modelo.
 
 ## Onde colocar os clipes
 
